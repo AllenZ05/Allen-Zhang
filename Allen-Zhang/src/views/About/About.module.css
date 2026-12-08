@@ -383,20 +383,25 @@
   color: var(--text-secondary);
   margin-bottom: var(--spacing-xs);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   padding: 0.25rem 0;
+}
+
+/* Full size beside the first line, even when a long course name wraps. */
+.checkIcon,
+.hourglassIcon {
+  flex-shrink: 0;
+  width: 1.1em;
+  height: 1.1em;
+  margin: calc((1lh - 1.1em) / 2) var(--spacing-xs) 0 0;
 }
 
 .checkIcon {
   color: #2ed573;
-  margin-right: var(--spacing-xs);
-  font-size: 1.1em;
 }
 
 .hourglassIcon {
   color: #ffa726;
-  margin-right: var(--spacing-xs);
-  font-size: 1.1em;
 }
 
 /* Skills Styles */
@@ -523,8 +528,14 @@
     max-width: 300px;
   }
 
+  /* Three nested cards: slimmer sides keep term headings and course names on one line. */
   .sectionCard {
-    padding: var(--spacing-lg) var(--spacing-md);
+    padding: var(--spacing-lg) var(--spacing-sm);
+  }
+
+  .termCard,
+  .skillCategory {
+    padding-inline: 1.25rem;
   }
 
   .cardIcon {

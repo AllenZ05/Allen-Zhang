@@ -836,3 +836,74 @@ test("on touch screens the small company link icons still catch a slightly-off t
   );
   expect(hit).toBe(false);
 });
+
+test("on a phone each course's icon stays full size beside the first line of a long name", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/about/");
+  await page.getByRole("tab", { name: "Education" }).click();
+  const rows = await page
+    .getByRole("tabpanel", { name: "Education" })
+    .locator("li")
+    .evaluateAll((items) =>
+      items.map((item) => {
+        const icon = item.querySelector("svg").getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(item.lastChild);
+        const lines = range.getClientRects();
+        return {
+          lines: lines.length,
+          size: icon.width,
+          offset: Math.abs(icon.top + icon.height / 2 - (lines[0].top + lines[0].height / 2)),
+        };
+      }),
+    );
+  expect(rows.some((row) => row.lines > 1)).toBe(true);
+  const sizes = rows.map((row) => row.size);
+  expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThan(0.5);
+  for (const row of rows) expect(row.offset).toBeLessThan(1);
+});
+
+test("on a phone each term's heading fits on one line", async ({ page }) => {
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/about/");
+    await page.getByRole("tab", { name: "Education" }).click();
+    const lines = await page
+      .getByRole("tabpanel", { name: "Education" })
+      .locator("h5")
+      .evaluateAll((titles) =>
+        titles.map((title) => {
+          const range = document.createRange();
+          range.selectNodeContents(title.firstChild);
+          return range.getClientRects().length;
+        }),
+      );
+    expect(lines.length).toBeGreaterThan(0);
+    for (const count of lines) expect(count).toBe(1);
+  }
+});
+
+test("company link icons stay right after the name, even when a long name wraps", async ({ page }) => {
+  for (const width of [320, 375, 390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/experiences/");
+    const names = await page.locator("main h4").evaluateAll((headings) =>
+      headings.map((heading) => {
+        const range = document.createRange();
+        range.setStartBefore(heading.firstChild);
+        range.setEndBefore(heading.querySelector("a"));
+        const lastWord = [...range.getClientRects()].filter((rect) => rect.width > 1).at(-1);
+        const icon = heading.querySelector("svg").getBoundingClientRect();
+        return {
+          name: heading.textContent,
+          sameLine: Math.abs(icon.top + icon.height / 2 - (lastWord.top + lastWord.height / 2)) < 4,
+          gap: icon.left - lastWord.right,
+        };
+      }),
+    );
+    for (const { name, sameLine, gap } of names) {
+      expect(sameLine, `${name} at ${width}px`).toBe(true);
+      expect(gap, `${name} at ${width}px`).toBeLessThan(12);
+    }
+  }
+});
