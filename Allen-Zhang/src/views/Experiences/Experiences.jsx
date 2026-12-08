@@ -17,13 +17,13 @@ const Experiences = () => {
   // lights each dot the fill reaches. Without scroll timelines (Safari before 26) it drives the fill too.
   useEffect(() => {
     const line = lineRef.current;
-    const container = line.parentElement;
-    const nodes = [...container.querySelectorAll("[data-node]")];
+    const nodes = [...line.parentElement.querySelectorAll("[data-node]")];
     const native = CSS.supports("animation-timeline: scroll()");
-    // Layout position, unaffected by the cards' entrance and hover motion.
+    // Layout position, unaffected by the cards' entrance and hover motion. Measured from the page, as React
+    // can show the page a moment before its stylesheet positions the timeline.
     const offsetTop = (element) => {
       let top = 0;
-      for (let el = element; el !== container; el = el.offsetParent) top += el.offsetTop;
+      for (let el = element; el; el = el.offsetParent) top += el.offsetTop;
       return top;
     };
     let frame = 0;
@@ -33,7 +33,7 @@ const Experiences = () => {
       const lineEnd = line.getBoundingClientRect().bottom + window.scrollY - window.innerHeight / 2;
       const fillEnd = Math.max(1, Math.min(lineEnd, maxScroll));
       const progress = Math.min(Math.max(window.scrollY / fillEnd, 0), 1);
-      const filled = line.offsetTop + progress * line.offsetHeight;
+      const filled = offsetTop(line) + progress * line.offsetHeight;
       const lit = nodes.map((node) => filled >= offsetTop(node) + node.offsetHeight / 2);
       line.style.setProperty("--fill-end", `${fillEnd}px`);
       if (!native) line.style.setProperty("--scroll-progress", String(progress));

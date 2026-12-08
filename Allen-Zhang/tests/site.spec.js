@@ -109,10 +109,18 @@ test("home footer fits the viewport, centers its four icons, and copies email", 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: async (text) => { window.copiedEmail = text; } },
+      value: {
+        writeText: async (text) => {
+          window.copiedEmail = text;
+        },
+      },
     }),
   );
-  for (const [width, height] of [[1440, 900], [1366, 768], [390, 844]]) {
+  for (const [width, height] of [
+    [1440, 900],
+    [1366, 768],
+    [390, 844],
+  ]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await expect(page.getByRole("button", { name: "Copy email address" })).toBeVisible();
@@ -164,9 +172,12 @@ test("normal motion includes typing and deleting all hero messages and stable co
   await page.getByRole("button", { name: "Copy email address" }).waitFor();
   await page.evaluate(async () => {
     await document.fonts.ready;
-    await Promise.all(document.getAnimations()
-      .filter((animation) => animation.effect.getComputedTiming().iterations !== Infinity)
-      .map((animation) => animation.finished.catch(() => {})));
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect.getComputedTiming().iterations !== Infinity)
+        .map((animation) => animation.finished.catch(() => {})),
+    );
   });
   await page.clock.install();
   await page.clock.runFor(1000);
@@ -187,7 +198,11 @@ test("normal motion includes typing and deleting all hero messages and stable co
   ];
   const completedMessages = [...new Set(samples.filter((text) => expectedMessages.includes(text)))];
   expect(completedMessages).toEqual(expectedMessages);
-  expect(samples.some((text, i) => i > 0 && text.length > 0 && text.length < samples[i - 1].length && samples[i - 1].startsWith(text))).toBe(true);
+  expect(
+    samples.some(
+      (text, i) => i > 0 && text.length > 0 && text.length < samples[i - 1].length && samples[i - 1].startsWith(text),
+    ),
+  ).toBe(true);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(typewriter).toHaveText("Computer Engineering student at the University of Waterloo");
@@ -244,9 +259,12 @@ test("exported content and mobile navigation work without JavaScript", async ({ 
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:4175/");
-  await expect(page.locator("[data-typewriter]")).toHaveText("Computer Engineering student at the University of Waterloo");
+  await expect(page.locator("[data-typewriter]")).toHaveText(
+    "Computer Engineering student at the University of Waterloo",
+  );
   await expect(page.getByRole("link", { name: "Email Allen Zhang", exact: true })).toHaveAttribute(
-    "href", "mailto:allen.zhang.y05@gmail.com",
+    "href",
+    "mailto:allen.zhang.y05@gmail.com",
   );
   await expect(page.getByRole("heading", { name: "Allen Zhang", exact: true })).toHaveCSS("opacity", "1");
   await page.getByRole("navigation").getByRole("link", { name: "About", exact: true }).click();
@@ -284,7 +302,10 @@ test("mobile layouts fit in both themes", async ({ page }) => {
 test("new pages start at the top and Back restores the previous scroll position", async ({ page }) => {
   await page.goto("/experiences/");
   await page.evaluate(() => window.scrollTo(0, 900));
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Projects", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Projects", exact: true })
+    .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projects");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await page.goBack();
@@ -378,12 +399,15 @@ test("the home page draws a new contour-line landscape on every visit", async ({
     await page.goto("/");
     const terrain = page.locator('[class*="terrain"]');
     await expect(terrain).toHaveAttribute("data-ready");
-    return terrain.locator("canvas").first().evaluate((canvas) => {
-      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
-      let drawn = 0;
-      for (let i = 3; i < data.length; i += 4) if (data[i]) drawn++;
-      return { drawn: drawn / (data.length / 4), image: canvas.toDataURL() };
-    });
+    return terrain
+      .locator("canvas")
+      .first()
+      .evaluate((canvas) => {
+        const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+        let drawn = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i]) drawn++;
+        return { drawn: drawn / (data.length / 4), image: canvas.toDataURL() };
+      });
   };
   const first = await landscape();
   const second = await landscape();
@@ -393,9 +417,7 @@ test("the home page draws a new contour-line landscape on every visit", async ({
   expect(second.image).not.toBe(first.image);
 });
 
-test("the home page's lines stay put when the page grows, as when a phone's address bar hides", async ({
-  page,
-}) => {
+test("the home page's lines stay put when the page grows, as when a phone's address bar hides", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto("/");
   await expect(page.locator('[class*="terrain"]')).toHaveAttribute("data-ready");
@@ -452,7 +474,9 @@ test("About's small cards lift and glow under the cursor", async ({ page }) => {
   const category = page.getByRole("tabpanel", { name: "Skills" }).locator("[data-reveal]").first();
   await expect(category).toHaveCSS("opacity", "1");
   await category.hover();
-  await expect.poll(() => category.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42)).toBeLessThan(-3);
+  await expect
+    .poll(() => category.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42))
+    .toBeLessThan(-3);
   await expect(category.locator('[aria-hidden="true"]').first()).toHaveCSS("opacity", "1");
 });
 
@@ -546,7 +570,8 @@ test("quick repeated theme clicks queue their fades instead of cutting one short
   await page.goto("/");
   await page.getByRole("button", { name: /^Switch to/ }).waitFor();
   await page.evaluate(() => {
-    for (let i = 0; i < 3; i++) setTimeout(() => document.querySelector('button[aria-label^="Switch to"]').click(), i * 90);
+    for (let i = 0; i < 3; i++)
+      setTimeout(() => document.querySelector('button[aria-label^="Switch to"]').click(), i * 90);
   });
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-theme", "light");
@@ -555,7 +580,9 @@ test("quick repeated theme clicks queue their fades instead of cutting one short
   expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("light");
 });
 
-test("the Experiences timeline fills with scroll: empty at the top, fully lit at the bottom, even on a tall screen", async ({ page }) => {
+test("the Experiences timeline fills with scroll: empty at the top, fully lit at the bottom, even on a tall screen", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 2000, height: 1343 });
   await page.goto("/experiences/");
@@ -819,7 +846,10 @@ test("on touch screens the small company link icons still catch a slightly-off t
   await touch.route(/^https:\/\//, (route) => route.fulfill({ body: "" }));
   const phone = await touch.newPage();
   await phone.goto("http://127.0.0.1:4175/experiences/");
-  const card = phone.locator("[data-reveal]").filter({ has: phone.locator('a[class*="externalLink"]') }).first();
+  const card = phone
+    .locator("[data-reveal]")
+    .filter({ has: phone.locator('a[class*="externalLink"]') })
+    .first();
   await expect(card).toHaveAttribute("data-revealed", "");
   await expect(card).toHaveCSS("opacity", "1");
   const icon = await card.locator('a[class*="externalLink"]').boundingBox();
@@ -981,4 +1011,23 @@ test("on an iPad the navbar shows its links instead of a menu button", async ({ 
   await page.goto("/experiences/");
   await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Projects", exact: true })).toBeHidden();
+});
+
+test("the Experiences page still works when its styles apply after it appears", async ({ page }) => {
+  // React can show a page a moment before its stylesheet loads, so the timeline mounts unpositioned.
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/about/");
+  const unstyled = await page.addStyleTag({ content: '[class*="timelineContainer"] { position: static !important; }' });
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Experiences", exact: true })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Experiences");
+  const line = page.locator('[class*="timelineLine"]');
+  await expect.poll(() => line.evaluate((element) => element.style.getPropertyValue("--fill-end"))).not.toBe("");
+  await unstyled.evaluate((style) => style.remove());
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator("[data-node]:not([data-lit])")).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
