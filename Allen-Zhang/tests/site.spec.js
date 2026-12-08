@@ -907,3 +907,36 @@ test("company link icons stay right after the name, even when a long name wraps"
     }
   }
 });
+
+test("a tap opens the phone menu and project previews without a focus ring, while the keyboard still gets one", async ({
+  browser,
+  page,
+}) => {
+  const ringed = (target) => target.evaluate(() => getComputedStyle(document.activeElement).outlineStyle !== "none");
+  const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await touch.route(/https:\/\/(www\.googletagmanager\.com|.*google-analytics\.com)\//, (route) =>
+    route.fulfill({ body: "" }),
+  );
+  const phone = await touch.newPage();
+  await phone.goto("http://127.0.0.1:4175/projects/");
+  await phone.getByRole("button", { name: "Open navigation menu" }).tap();
+  const menu = phone.getByRole("dialog", { name: "Navigation", exact: true });
+  await expect(menu).toBeVisible();
+  expect(await ringed(phone)).toBe(false);
+  await phone.keyboard.press("Escape");
+  await expect(menu).not.toBeVisible();
+  const card = phone.locator("main article").first();
+  await expect(card).toHaveAttribute("data-revealed", "");
+  await expect(card).toHaveCSS("opacity", "1");
+  await card.getByRole("link", { name: /^Enlarge/ }).tap();
+  await expect(phone.getByRole("dialog")).toBeVisible();
+  expect(await ringed(phone)).toBe(false);
+  await touch.close();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/projects/");
+  await page.getByRole("button", { name: "Open navigation menu" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Close Navigation" })).toBeFocused();
+  expect(await ringed(page)).toBe(true);
+});

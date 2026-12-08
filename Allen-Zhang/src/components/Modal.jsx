@@ -13,7 +13,10 @@ export default function Modal({ open, onClose, title, id, children, className = 
     if (!open) return;
     const dialog = ref.current;
     const previousOverflow = document.body.style.overflow;
+    // Safari rings the close button even when a tap opened the dialog; only keyboard users need it.
+    const fromKeyboard = document.activeElement?.matches(":focus-visible");
     dialog.showModal();
+    if (!fromKeyboard) dialog.focus();
     document.body.style.overflow = "hidden";
     return () => {
       dialog.close();
@@ -25,6 +28,7 @@ export default function Modal({ open, onClose, title, id, children, className = 
     <dialog
       ref={ref}
       id={id}
+      tabIndex={-1}
       className={`${styles.dialog} ${className}`}
       aria-labelledby={`${id}-title`}
       onKeyDown={(event) => {
