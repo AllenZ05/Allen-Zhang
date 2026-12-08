@@ -12,7 +12,7 @@
   padding: var(--spacing-xs);
   background: var(--surface-glass-light);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: 999px;
   backdrop-filter: blur(10px);
   margin-bottom: var(--spacing-xl);
   transition:
@@ -27,7 +27,7 @@
   background: transparent;
   color: var(--text-secondary);
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   cursor: pointer;
   transition: all var(--transition-fast);
   position: relative;
@@ -70,7 +70,7 @@
   left: 0;
   background: var(--accent-bg-hover);
   border: 1px solid var(--accent-border);
-  border-radius: 8px;
+  border-radius: 999px;
   box-shadow: 0 4px 15px rgba(79, 172, 254, 0.2);
   pointer-events: none;
 }
@@ -522,10 +522,13 @@
 /* Mobile Design */
 @media (max-width: 768px) {
   .tabNavigation {
-    flex-direction: column;
-    gap: var(--spacing-xs);
-    width: 100%;
-    max-width: 300px;
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+
+  .tabButton {
+    padding: 0.55rem 0.95rem;
+    font-size: 0.95rem;
   }
 
   /* Three nested cards: slimmer sides keep term headings and course names on one line. */
@@ -560,6 +563,16 @@
 @media (max-width: 480px) {
   .skillTag {
     padding: 0.3rem 0.6rem;
+  }
+}
+
+/* Too narrow for one row (small phones, or a large browser font): stack the tabs. Matches About.jsx. */
+@media (max-width: 22em) {
+  .tabNavigation {
+    flex-direction: column;
+    width: 100%;
+    max-width: 300px;
+    border-radius: 24px;
   }
 }
 

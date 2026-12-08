@@ -42,7 +42,7 @@ export default function Navbar() {
   const normalize = (path) => path.replace(/\/$/, "") || "/";
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1025px)");
+    const desktop = window.matchMedia("(min-width: 48.0625em)");
     const closeOnDesktop = (event) => {
       if (event.matches) setIsOpen(false);
     };

@@ -268,7 +268,8 @@
     background: var(--accent-bg);
   }
 }
-@media (max-width: 1024px) {
+/* em, so a large browser font gets the menu button sooner. Matches Navbar.jsx. */
+@media (max-width: 48em) {
   .header {
     inset: 8px 12px auto;
     display: flex;

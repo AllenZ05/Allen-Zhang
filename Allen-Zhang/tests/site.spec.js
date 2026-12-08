@@ -58,10 +58,15 @@ test("About tabs support arrows, Home/End, and selection on desktop and mobile",
   await page.keyboard.press("End");
   await expect(page.getByRole("tabpanel", { name: "Skills" })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
+  await expect(page.getByRole("tablist")).toHaveAttribute("aria-orientation", "horizontal");
   await page.keyboard.press("Home");
-  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Education" })).toHaveAttribute("aria-selected", "true");
+  // Too narrow for one row, the tabs stack and the arrows follow.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(page.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("tab", { name: "Skills" })).toHaveAttribute("aria-selected", "true");
 });
 
 test("project previews load, close with Escape, and return focus", async ({ page }) => {
@@ -939,4 +944,41 @@ test("a tap opens the phone menu and project previews without a focus ring, whil
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Close Navigation" })).toBeFocused();
   expect(await ringed(page)).toBe(true);
+});
+
+test("on a phone the About tabs sit in one row, and stack only where a row can't fit", async ({ page }) => {
+  const layout = () =>
+    page.getByRole("tablist").evaluate((list) => {
+      const tabs = [...list.querySelectorAll('[role="tab"]')].map((tab) => tab.getBoundingClientRect());
+      return {
+        oneRow: tabs.every((tab) => Math.abs(tab.top - tabs[0].top) < 1),
+        onScreen: tabs.every((tab) => tab.left >= 0 && tab.right <= innerWidth),
+      };
+    });
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/about/");
+    expect(await layout()).toEqual({ oneRow: true, onScreen: true });
+  }
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/about/");
+  expect(await layout()).toEqual({ oneRow: false, onScreen: true });
+});
+
+test("on an iPad the navbar shows its links instead of a menu button", async ({ page }) => {
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  for (const [width, height] of [
+    [820, 1180],
+    [1024, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/experiences/");
+    await expect(nav.getByRole("link", { name: "Projects", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/experiences/");
+  await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Projects", exact: true })).toBeHidden();
 });

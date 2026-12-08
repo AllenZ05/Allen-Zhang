@@ -25,7 +25,7 @@ const About = () => {
   const thumb = useSlidingIndicator(tablist, '[aria-selected="true"]', selectedSection);
 
   useEffect(() => {
-    const query = window.matchMedia("(max-width: 768px)");
+    const query = window.matchMedia("(max-width: 22em)");
     const update = () => setVerticalTabs(query.matches);
     update();
     query.addEventListener("change", update);
