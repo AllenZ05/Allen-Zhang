@@ -6,19 +6,31 @@ import { profile } from "./profile";
 // `logo` is a square image in public/experiences/ (sources for edited logos are in assets/experience-logos/).
 // Omit `location` or `description` until those details are available.
 
+// Upcoming roles also headline the home and About pages, so their details live in profile.js.
+const [rippling, stripe] = profile.roles;
+const fromProfile = (role) => ({
+  position: role.title,
+  company: role.company,
+  location: role.location,
+  period: role.period,
+  description: role.team,
+  skills: [],
+  url: role.companyUrl,
+  status: role.status,
+});
+
 export const experiences = [
   {
+    id: 8,
+    ...fromProfile(stripe),
+    logo: "/experiences/stripe.webp",
+    gradient: "linear-gradient(135deg, #533afd 0%, #0a2540 100%)",
+  },
+  {
     id: 7,
-    position: profile.role.title,
-    company: profile.role.company,
-    location: profile.role.location,
-    period: profile.role.period,
-    description: profile.role.team,
-    skills: [],
-    url: profile.role.companyUrl,
+    ...fromProfile(rippling),
     logo: "/experiences/rippling.jpeg",
     gradient: "linear-gradient(180deg, #fdb71c 0%, #7a005d 100%)",
-    status: profile.role.status,
   },
   {
     id: 0,

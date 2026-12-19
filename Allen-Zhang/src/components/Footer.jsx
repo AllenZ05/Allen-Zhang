@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { FaGithub, FaInstagram, FaLinkedinIn } from "react-icons/fa6";
+import { FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 import { HiOutlineMail } from "react-icons/hi";
 import { emailHref, profile } from "../data/profile";
 import { useHydrated } from "../lib/useHydrated";
@@ -30,6 +30,7 @@ export default function Footer({ year }) {
     { name: "Email", key: "email", icon: <HiOutlineMail />, href: emailHref },
     { name: "LinkedIn", key: "linkedin", icon: <FaLinkedinIn />, href: profile.socials.linkedin },
     { name: "Instagram", key: "instagram", icon: <FaInstagram />, href: profile.socials.instagram },
+    { name: "X", key: "x", icon: <FaXTwitter />, href: profile.socials.x },
     { name: "GitHub", key: "github", icon: <FaGithub />, href: profile.socials.github },
   ];
 

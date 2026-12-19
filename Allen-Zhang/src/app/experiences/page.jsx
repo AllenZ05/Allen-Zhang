@@ -1,10 +1,10 @@
-import { profile } from "../../data/profile";
+import { profile, roleLabel } from "../../data/profile";
 import Experiences from "../../views/Experiences/Experiences";
 import { pageMetadata } from "../siteConfig";
 
 export const metadata = pageMetadata(
   "Experiences",
-  `Explore ${profile.name}’s engineering experience at Apple, Shopify, and more. ${profile.role.status === "incoming" ? "Incoming " : ""}${profile.role.title} at ${profile.role.company}.`,
+  `Explore ${profile.name}’s engineering experience at Apple, Shopify, and more. ${roleLabel}.`,
   "/experiences/",
 );
 

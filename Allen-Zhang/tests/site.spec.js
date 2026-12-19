@@ -105,7 +105,7 @@ test("email address appears as a fallback when clipboard access is denied", asyn
   );
 });
 
-test("home footer fits the viewport, centers its four icons, and copies email", async ({ page }) => {
+test("home footer fits the viewport, centers its five icons, and copies email", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "clipboard", {
@@ -129,7 +129,7 @@ test("home footer fits the viewport, centers its four icons, and copies email", 
     const bounds = await footer.boundingBox();
     expect(bounds.y + bounds.height).toBeLessThanOrEqual(height + 1);
     const icons = footer.locator("svg");
-    await expect(icons).toHaveCount(4);
+    await expect(icons).toHaveCount(5);
     for (const icon of await icons.all()) {
       const offset = await icon.evaluate((svg) => {
         const iconRect = svg.getBoundingClientRect();
@@ -192,8 +192,8 @@ test("normal motion includes typing and deleting all hero messages and stable co
   }
   const expectedMessages = [
     "Computer Engineering student at the University of Waterloo",
-    "Incoming Software Engineer Intern at Rippling",
-    "Open to Summer or Fall 2027 internships",
+    "Incoming Software Engineer Intern at Rippling and Stripe",
+    "Open to Fall 2027 internships",
     "Would love to talk and connect with you :D",
   ];
   const completedMessages = [...new Set(samples.filter((text) => expectedMessages.includes(text)))];
@@ -858,7 +858,7 @@ test("on touch screens the small company link icons still catch a slightly-off t
     touch.waitForEvent("page"),
     phone.touchscreen.tap(icon.x + icon.width + 10, icon.y + icon.height / 2),
   ]);
-  await expect(tab).toHaveURL(/rippling\.com/);
+  await expect(tab).toHaveURL(/stripe\.com/);
   await touch.close();
 
   // A mouse is precise, so the link stays exactly the icon.

@@ -2,7 +2,7 @@ import { profile, roleLabel } from "../data/profile";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://allenzhang05.com").replace(/\/$/, "");
 export const SITE_NAME = profile.name;
-export const SITE_DESCRIPTION = `${profile.name} is an ${roleLabel.charAt(0).toLowerCase() + roleLabel.slice(1)} and a ${profile.education}, seeking ${profile.availability} internships.`;
+export const SITE_DESCRIPTION = `${profile.name} is an ${roleLabel.charAt(0).toLowerCase() + roleLabel.slice(1)}, and a ${profile.education}, seeking ${profile.availability} internships.`;
 export const OG_IMAGE = "/social-preview.png";
 export const SOCIALS = Object.values(profile.socials);
 

@@ -1,12 +1,12 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { FaCode, FaGraduationCap, FaRocket } from "react-icons/fa6";
 import { IoCheckmark } from "react-icons/io5";
 import { MdHourglassBottom } from "react-icons/md";
 import { educationYears, skillCategories } from "../../data/about";
-import { profile } from "../../data/profile";
+import { profile, roleTitle } from "../../data/profile";
 import { SPRING } from "../../lib/motion";
 import { handleSpotlightMove } from "../../lib/spotlight";
 import { useHydrated } from "../../lib/useHydrated";
@@ -90,16 +90,15 @@ const About = () => {
                   >
                     Computer Engineering
                   </a>
-                  . {profile.role.status === "incoming" ? "Incoming " : ""}
-                  {profile.role.title} at{" "}
-                  <a
-                    href={profile.role.companyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.introLink}
-                  >
-                    {profile.role.company}
-                  </a>
+                  . {roleTitle} at{" "}
+                  {profile.roles.map((role, index) => (
+                    <Fragment key={role.company}>
+                      {index > 0 && " and "}
+                      <a href={role.companyUrl} target="_blank" rel="noopener noreferrer" className={styles.introLink}>
+                        {role.company}
+                      </a>
+                    </Fragment>
+                  ))}
                   , and previously a Software Engineer Intern at{" "}
                   <a
                     href="https://www.apple.com/"
