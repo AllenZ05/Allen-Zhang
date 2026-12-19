@@ -16,6 +16,7 @@ export default defineConfig({
   projects: [
     { name: "chromium", use: { browserName: "chromium" } },
     { name: "webkit", use: { browserName: "webkit" } },
+    { name: "firefox", use: { browserName: "firefox" } },
   ],
   webServer: {
     command: "node scripts/serve.mjs",

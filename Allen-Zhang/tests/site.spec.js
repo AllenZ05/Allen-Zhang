@@ -690,16 +690,20 @@ test("project demo videos are hosted here, start fast, and play from the Demo li
     const head = await page.request.get(href, { headers: { Range: "bytes=0-4095" } });
     expect(head.status()).toBe(206);
     expect((await head.body()).includes("moov")).toBe(true);
+    // A click while the card slides in can miss the link, so click once it's in place, as a visitor would.
+    const card = page.locator("main article").filter({ has: link });
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveAttribute("data-revealed", "");
+    await expect(card).toHaveCSS("opacity", "1");
     const [tab] = await Promise.all([context.waitForEvent("page"), link.click()]);
     await tab.waitForLoadState();
-    const played = await tab.evaluate(async () => {
+    await tab.evaluate(() => {
       const video = document.querySelector("video");
       video.muted = true;
-      await video.play();
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      return video.currentTime;
+      return video.play();
     });
-    expect(played).toBeGreaterThan(0.5);
+    // Safari's engine can take a moment to get going after play() resolves; what matters is that it plays.
+    await expect.poll(() => tab.evaluate(() => document.querySelector("video").currentTime)).toBeGreaterThan(0.5);
     await tab.close();
   }
 });

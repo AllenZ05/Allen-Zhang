@@ -21,6 +21,8 @@ jobs:
           # Safari's engine on macOS, as Mac and iPhone visitors get it; its Linux build behaves differently.
           - browser: webkit
             os: macos-latest
+          - browser: firefox
+            os: ubuntu-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
